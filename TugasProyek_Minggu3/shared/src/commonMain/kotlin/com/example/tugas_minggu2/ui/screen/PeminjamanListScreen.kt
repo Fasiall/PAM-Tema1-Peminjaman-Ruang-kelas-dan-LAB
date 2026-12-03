@@ -57,26 +57,37 @@ fun PeminjamanListScreen(
     }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            TopAppBar(
-                title = { Text("Peminjaman Ruang Kelas & LAB") },
-                colors = TopAppBarDefaults.topAppBarColors(
+            CenterAlignedTopAppBar(
+                title = {
+                    Text(
+                        text = "Peminjaman Ruang Kelas & LAB",
+                        fontWeight = FontWeight.SemiBold
+                    )
+                },
+                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 )
             )
         },
         floatingActionButton = {
-            FloatingActionButton(
+            ExtendedFloatingActionButton(
                 onClick = { /* Belum perlu berfungsi sesuai instruksi minggu 3 */ },
-                containerColor = MaterialTheme.colorScheme.primary
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = "Tambah pengajuan peminjaman ruang",
-                    tint = Color.White
-                )
-            }
+                shape = RoundedCornerShape(16.dp),
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = Color.White,
+                icon = {
+                    Icon(
+                        imageVector = Icons.Default.Add,
+                        contentDescription = "Tambah pengajuan peminjaman ruang"
+                    )
+                },
+                text = {
+                    Text("Ajukan", fontWeight = FontWeight.Medium)
+                }
+            )
         }
     ) { innerPadding ->
         Column(
