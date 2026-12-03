@@ -1,31 +1,35 @@
-This is a Kotlin Multiplatform project targeting Android, iOS.
+# Tugas Proyek Minggu 3 — Peminjaman Ruang Kelas & LAB
 
-* [/iosApp](./iosApp/iosApp) contains an iOS application. Even if you’re sharing your UI with Compose Multiplatform,
-  you need this entry point for your iOS app. This is also where you should add SwiftUI code for your project.
+Aplikasi Compose Multiplatform (**Kelompok T**) untuk menampilkan daftar peminjaman ruang kelas dan laboratorium menggunakan `LazyColumn`, `sealed class StatusPeminjaman`, pengolahan koleksi (`filter` & `sortedByDescending`), dan `FloatingActionButton`.
 
-* [/shared](./shared/src) is for code that will be shared across your Compose Multiplatform applications.
-  It contains several subfolders:
-  - [commonMain](./shared/src/commonMain/kotlin) is for code that’s common for all targets.
-  - Other folders are for Kotlin code that will be compiled for only the platform indicated in the folder name.
-    For example, if you want to use Apple’s CoreCrypto for the iOS part of your Kotlin app,
-    the [iosMain](./shared/src/iosMain/kotlin) folder would be the right place for such calls.
-    Similarly, if you want to edit the Desktop (JVM) specific part, the [jvmMain](./shared/src/jvmMain/kotlin)
-    folder is the appropriate location.
+## Checklist Checkpoint Kelompok Minggu 3
 
-### Running the apps
+1. **`LazyColumn` berisi kartu entitas utama + label status dari `sealed class` minggu lalu (minimal 10 data contoh)**
+   - Menggunakan sumber data palsu dari minggu 2 (`SumberPeminjamanPalsu.ambilSemuaPeminjaman()`) berisi 10 data peminjaman (`P001`–`P010`).
+   - Setiap kartu (`PeminjamanItemCard`) menampilkan nama ruangan, peminjam, NIM, tanggal, catatan admin, dan `StatusLabel` dari `sealed class StatusPeminjaman` (`Diajukan`, `Disetujui`, `Ditolak`).
+2. **Filter dan urutan dengan fungsi koleksi**
+   - Filter status (`Semua`, `Diajukan`, `Disetujui`, `Ditolak`) menggunakan `.filter { ... }` melalui `FilterChip`.
+   - Urutan terbaru di atas menggunakan `.sortedByDescending { it.tanggalPeminjaman }`.
+3. **FAB tambah data, tangkapan layar, dan pembagian kerja di README**
+   - `FloatingActionButton` dengan ikon tambah (`Icons.Default.Add`) pada `Scaffold` (belum aktif sesuai instruksi minggu 3).
 
-Use the run configurations provided by the run widget in your IDE's toolbar. You can also use these commands and options:
+## Tangkapan Layar
 
-- Android app: `./gradlew :androidApp:assembleDebug`
-- iOS app: open the [/iosApp](./iosApp) directory in Xcode and run it from there.
+> Letakkan hasil tangkapan layar di folder `image/` dengan nama `LayarUtama.png`.
 
-### Running tests
+![Tangkapan Layar LayarUtama](image/LayarUtama.png)
 
-Use the run button in your IDE's editor gutter, or run tests using Gradle tasks:
+## Pembagian Kerja Kelompok
 
-- Android tests: `./gradlew :shared:testAndroidHostTest`
-- iOS tests: `./gradlew :shared:iosSimulatorArm64Test`
+| No | Nama | NIM | Pembagian Tugas Minggu 3 |
+|:--:|:-----|:---:|:-------------------------|
+| 1 | **Faisal H. Sinambela** | 124140020 | Integrasi `SumberPeminjamanPalsu` & struktur proyek KMP |
+| 2 | **Hafidz Haqiqi** | 124140016 | Implementasi `PeminjamanItemCard` & `StatusLabel` |
+| 3 | **Muhammad Rofik Asidiqi** | 124140010 | Implementasi `LazyColumn`, `FilterChip` (`filter`), & `sortedByDescending` |
+| 4 | **Stevan Immanuel Simbolon** | 124140130 | Implementasi `Scaffold`, `TopAppBar`, & `FloatingActionButton` |
+| 5 | **Gede Valendra** | 124140142 | Pengujian tampilan, tangkapan layar, & dokumentasi `README.md` |
 
----
+## Cara Menjalankan
 
-Learn more about [Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-multiplatform-dev/get-started.html)…
+- **Android**: `./gradlew :androidApp:assembleDebug` atau jalankan konfigurasi `androidApp` di Android Studio.
+- **iOS**: buka folder `./iosApp` di Xcode lalu jalankan.
