@@ -1,31 +1,38 @@
-This is a Kotlin Multiplatform project targeting Android, iOS.
+# Tugas Proyek Minggu 2 — Peminjaman Ruang Kelas & LAB
 
-* [/iosApp](./iosApp/iosApp) contains an iOS application. Even if you’re sharing your UI with Compose Multiplatform,
-  you need this entry point for your iOS app. This is also where you should add SwiftUI code for your project.
+Modul ini berisi implementasi **Checkpoint Kelompok Minggu 2** untuk aplikasi **Peminjaman Ruang Kelas dan LAB** menggunakan Kotlin Multiplatform (KMP).
 
-* [/shared](./shared/src) is for code that will be shared across your Compose Multiplatform applications.
-  It contains several subfolders:
-  - [commonMain](./shared/src/commonMain/kotlin) is for code that’s common for all targets.
-  - Other folders are for Kotlin code that will be compiled for only the platform indicated in the folder name.
-    For example, if you want to use Apple’s CoreCrypto for the iOS part of your Kotlin app,
-    the [iosMain](./shared/src/iosMain/kotlin) folder would be the right place for such calls.
-    Similarly, if you want to edit the Desktop (JVM) specific part, the [jvmMain](./shared/src/jvmMain/kotlin)
-    folder is the appropriate location.
+## Struktur Model & Sumber Data (`commonMain`)
 
-### Running the apps
+1. **Model (`shared/src/commonMain/kotlin/com/example/tugas_minggu2/model/`)**
+   - `Peminjaman.kt`: `data class Peminjaman` (kolom nullable: `catatanAdmin: String?`) dan `sealed class StatusPeminjaman` (`Diajukan`, `Disetujui`, `Ditolak`).
+   - `RuangLab.kt`: `data class RuangLab` (kolom nullable: `fasilitasDeskripsi: String?`).
+2. **Sumber Data & Flow (`shared/src/commonMain/kotlin/com/example/tugas_minggu2/data/`)**
+   - `SumberPeminjaman.kt`: interface `SumberPeminjaman` dan implementasi `SumberPeminjamanPalsu` dengan `delay(500)` dan `Flow<Peminjaman>` yang memancarkan perubahan status menggunakan `copy(status = ...)`.
+3. **Test Konsol (`shared/src/androidHostTest/kotlin/com/example/tugas_minggu2/`)**
+   - `SumberPeminjamanTest.kt`: mengoleksi `Flow` dari `SumberPeminjamanPalsu`, mencetak setiap perubahan status ke konsol, dan memverifikasi urutan status.
 
-Use the run configurations provided by the run widget in your IDE's toolbar. You can also use these commands and options:
+## Cara Menjalankan Test
 
-- Android app: `./gradlew :androidApp:assembleDebug`
-- iOS app: open the [/iosApp](./iosApp) directory in Xcode and run it from there.
+```bash
+./gradlew :shared:testAndroidHostTest
+```
 
-### Running tests
+## Contoh Keluaran Konsol
 
-Use the run button in your IDE's editor gutter, or run tests using Gradle tasks:
+```text
+=== Simulasi Perubahan Status Peminjaman ===
+[PMJ-001] Lab Pemrograman Mobile GKU 1 | Status: Diajukan (Menunggu verifikasi admin) | Catatan: Belum ada catatan admin
+[PMJ-001] Lab Pemrograman Mobile GKU 1 | Status: Disetujui | Catatan: Disetujui, ambil kunci di ruang teknisi
+[PMJ-001] Lab Pemrograman Mobile GKU 1 | Status: Ditolak | Catatan: Dibatalkan karena ada jadwal praktikum mendadak
+```
 
-- Android tests: `./gradlew :shared:testAndroidHostTest`
-- iOS tests: `./gradlew :shared:iosSimulatorArm64Test`
+## Pembagian Kerja (Kelompok T)
 
----
-
-Learn more about [Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-multiplatform-dev/get-started.html)…
+| No | Nama | NIM | Pembagian Tugas Minggu 2 |
+|:--:|:-----|:---:|:---|
+| 1 | **Faisal H. Sinambela** | 124140020 | Koordinasi repositori, setup proyek KMP Minggu 2, dan review kode |
+| 2 | **Hafidz Haqiqi** | 124140016 | Pemodelan `data class RuangLab` dan penentuan properti nullable |
+| 3 | **Muhammad Rofik Asidiqi** | 124140010 | Pemodelan `data class Peminjaman` dan `sealed class StatusPeminjaman` |
+| 4 | **Stevan Immanuel Simbolon** | 124140130 | Implementasi `SumberPeminjaman` & `SumberPeminjamanPalsu` (`delay` + `Flow`) |
+| 5 | **Gede Valendra** | 124140142 | Pembuatan unit test konsol (`SumberPeminjamanTest`) dan dokumentasi `README.md` |
