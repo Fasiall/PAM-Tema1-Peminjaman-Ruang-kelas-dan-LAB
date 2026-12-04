@@ -16,9 +16,11 @@ koin = "4.0.3"
 kotlin = "2.4.20"
 ktor = "3.1.1"
 material3 = "1.12.0-alpha03"
+navigation = "2.9.2"
 sqldelight = "2.0.2"
 
 [libraries]
+navigation-compose = { module = "org.jetbrains.androidx.navigation:navigation-compose", version.ref = "navigation" }
 koin-core = { module = "io.insert-koin:koin-core", version.ref = "koin" }
 koin-compose = { module = "io.insert-koin:koin-compose", version.ref = "koin" }
 koin-compose-viewmodel = { module = "io.insert-koin:koin-compose-viewmodel", version.ref = "koin" }

@@ -25,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,6 +43,8 @@ import com.example.tugas_minggu2.platform.StatusIzin
 import com.example.tugas_minggu2.ui.asisten.AsistenPeminjamanUiState
 import com.example.tugas_minggu2.ui.asisten.AsistenPeminjamanViewModel
 import com.example.tugas_minggu2.ui.asisten.KartuSaranPeminjaman
+import com.example.tugas_minggu2.ui.components.KolomTeks
+import com.example.tugas_minggu2.ui.viewmodel.FormPeminjamanViewModel
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -50,18 +53,25 @@ import org.koin.compose.viewmodel.koinViewModel
 fun FormBuktiPeminjamanScreen(
     pengelolaBukti: PengelolaBerkasBukti,
     onKembali: () -> Unit,
+    onSelesaiSimpan: (String) -> Unit = {},
+    vm: FormPeminjamanViewModel = koinViewModel(),
     asistenVm: AsistenPeminjamanViewModel = koinViewModel()
 ) {
+    val state by vm.uiState.collectAsState()
     val scope = rememberCoroutineScope()
     val statusIzin by pengelolaBukti.statusIzin.collectAsState()
     val asistenState by asistenVm.ui.collectAsState()
 
     var deskripsiKebutuhan by rememberSaveable { mutableStateOf("") }
-    var namaRuangan by rememberSaveable { mutableStateOf("") }
-    var jenisRuang by rememberSaveable { mutableStateOf("") }
-    var prioritas by rememberSaveable { mutableStateOf("") }
+
     var berkasTerlampir by remember { mutableStateOf<BerkasBukti?>(null) }
     var pesanInfo by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(state.idTersimpan) {
+        state.idTersimpan?.let { idBaru ->
+            onSelesaiSimpan(idBaru)
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -88,8 +98,16 @@ fun FormBuktiPeminjamanScreen(
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            // Form minggu 4 + draf otomatis minggu 7
+            Text(
+                text = "Setiap perubahan otomatis tersimpan ke tabel Draf SQLite.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            // Fitur AI minggu 9: saran terstruktur yang bisa dipakai, diubah, atau diabaikan
             OutlinedTextField(
                 value = deskripsiKebutuhan,
                 onValueChange = { deskripsiKebutuhan = it },
@@ -112,7 +130,7 @@ fun FormBuktiPeminjamanScreen(
                 )
             }
 
-            when (val state = asistenState) {
+            when (val saranState = asistenState) {
                 AsistenPeminjamanUiState.Kosong -> Unit
 
                 AsistenPeminjamanUiState.Memuat -> {
@@ -127,13 +145,9 @@ fun FormBuktiPeminjamanScreen(
 
                 is AsistenPeminjamanUiState.Saran -> {
                     KartuSaranPeminjaman(
-                        saran = state.isi,
+                        saran = saranState.isi,
                         onPakai = {
-                            if (state.isi.ruangan != "Tidak disebut") {
-                                namaRuangan = state.isi.ruangan
-                            }
-                            jenisRuang = state.isi.jenisRuang
-                            prioritas = state.isi.prioritas
+                            vm.terapkanSaran(saranState.isi)
                             pesanInfo = "Saran AI diterapkan. Anda masih bisa mengubah isian form sebelum mengirim."
                             asistenVm.abaikan()
                         },
@@ -146,7 +160,7 @@ fun FormBuktiPeminjamanScreen(
                 is AsistenPeminjamanUiState.Gagal -> {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
-                            text = state.pesan,
+                            text = saranState.pesan,
                             color = MaterialTheme.colorScheme.error
                         )
                         OutlinedButton(
@@ -159,30 +173,15 @@ fun FormBuktiPeminjamanScreen(
                 }
             }
 
-            OutlinedTextField(
-                value = namaRuangan,
-                onValueChange = { namaRuangan = it },
-                label = { Text("Nama Ruangan / LAB") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
-            )
+            KolomTeks("Nama Peminjam", state.namaPeminjam, vm::ubahNama, state.galatNama, "Contoh: Rina Kartika")
+            KolomTeks("NIM Peminjam", state.nimPeminjam, vm::ubahNim, state.galatNim, "Contoh: 123140099")
+            KolomTeks("Nama Ruangan / LAB", state.namaRuangan, vm::ubahRuangan, state.galatRuangan, "Contoh: Lab Pemrograman 2")
+            KolomTeks("Tanggal Peminjaman", state.tanggalPeminjaman, vm::ubahTanggal, state.galatTanggal, "Contoh: 2026-11-05")
+            KolomTeks("Jenis Ruangan (bisa diubah manual)", state.jenisRuang, vm::ubahJenisRuang, null, "Contoh: Laboratorium Komputer")
+            KolomTeks("Prioritas (Rendah / Sedang / Tinggi)", state.prioritas, vm::ubahPrioritas, null, "Contoh: Tinggi")
+            KolomTeks("Catatan (Opsional)", state.catatan, vm::ubahCatatan, null, "Contoh: Praktikum PAM")
 
-            OutlinedTextField(
-                value = jenisRuang,
-                onValueChange = { jenisRuang = it },
-                label = { Text("Jenis Ruangan (bisa diubah manual)") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            OutlinedTextField(
-                value = prioritas,
-                onValueChange = { prioritas = it },
-                label = { Text("Prioritas (Rendah / Sedang / Tinggi)") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
-            )
-
+            // Fitur platform minggu 8: izin kamera diminta saat tombol ditekan
             Button(
                 onClick = {
                     scope.launch {
@@ -191,6 +190,7 @@ fun FormBuktiPeminjamanScreen(
                             when (val hasil = pengelolaBukti.pilihBerkasBukti()) {
                                 is HasilAksiPlatform.Berhasil -> {
                                     berkasTerlampir = hasil.data
+                                    vm.lampirkanBukti(hasil.data.namaBerkas)
                                     pesanInfo = null
                                 }
                                 is HasilAksiPlatform.Dibatalkan -> {
@@ -246,14 +246,37 @@ fun FormBuktiPeminjamanScreen(
                 )
             }
 
-            Button(
-                onClick = {
-                    pesanInfo = "Pengajuan untuk '$namaRuangan' ($jenisRuang, prioritas $prioritas) berhasil dicatat!"
-                },
-                enabled = namaRuangan.trim().length >= 3,
-                modifier = Modifier.fillMaxWidth()
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text("Kirim Pengajuan")
+                OutlinedButton(
+                    onClick = {
+                        vm.kosongkan()
+                        berkasTerlampir = null
+                    },
+                    enabled = !state.sedangMenyimpan,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("Kosongkan")
+                }
+
+                Button(
+                    onClick = vm::simpan,
+                    enabled = state.bisaSimpan,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text(if (state.sedangMenyimpan) "Mengirim..." else "Kirim Pengajuan")
+                }
+            }
+
+            state.pesan?.let { pesan ->
+                Text(
+                    text = pesan,
+                    color = MaterialTheme.colorScheme.error
+                )
             }
         }
     }

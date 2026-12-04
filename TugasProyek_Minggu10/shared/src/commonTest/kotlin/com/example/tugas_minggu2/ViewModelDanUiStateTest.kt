@@ -148,13 +148,13 @@ class ViewModelDanUiStateTest {
 
     @Test
     fun test08_detailStateAwal_memuat() {
-        val vm = DetailViewModel()
+        val vm = DetailViewModel(FakeRepositoriPeminjaman())
         assertEquals(DetailUiState.Memuat, vm.uiState.value)
     }
 
     @Test
     fun test09_detailMuatIdValid_stateBerhasilDanDataCocok() {
-        val vm = DetailViewModel()
+        val vm = DetailViewModel(FakeRepositoriPeminjaman())
         vm.muatDetail("P001")
         val state = vm.uiState.value
         assertTrue(state is DetailUiState.Berhasil)
@@ -164,7 +164,7 @@ class ViewModelDanUiStateTest {
 
     @Test
     fun test10_detailMuatIdTidakValid_stateGagalMenyebutId() {
-        val vm = DetailViewModel()
+        val vm = DetailViewModel(FakeRepositoriPeminjaman())
         vm.muatDetail("P999")
         val state = vm.uiState.value
         assertTrue(state is DetailUiState.Gagal)

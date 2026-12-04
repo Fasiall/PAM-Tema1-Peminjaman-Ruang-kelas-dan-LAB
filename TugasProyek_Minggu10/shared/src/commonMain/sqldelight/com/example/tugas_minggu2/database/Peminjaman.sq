@@ -1,0 +1,42 @@
+CREATE TABLE PeminjamanEntity (
+    idPeminjaman TEXT NOT NULL PRIMARY KEY,
+    namaPeminjam TEXT NOT NULL,
+    nimPeminjam TEXT NOT NULL,
+    tanggalPeminjaman TEXT NOT NULL,
+    idRuang TEXT NOT NULL,
+    namaRuangan TEXT NOT NULL,
+    kapasitas INTEGER NOT NULL,
+    jenis TEXT NOT NULL,
+    status TEXT NOT NULL,
+    catatanAdmin TEXT
+);
+
+semua:
+SELECT * FROM PeminjamanEntity ORDER BY idPeminjaman DESC;
+
+byId:
+SELECT * FROM PeminjamanEntity WHERE idPeminjaman = ?;
+
+simpan:
+INSERT OR REPLACE INTO PeminjamanEntity(
+    idPeminjaman,
+    namaPeminjam,
+    nimPeminjam,
+    tanggalPeminjaman,
+    idRuang,
+    namaRuangan,
+    kapasitas,
+    jenis,
+    status,
+    catatanAdmin
+)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+hapusSemua:
+DELETE FROM PeminjamanEntity;
+
+hapusDataServer:
+DELETE FROM PeminjamanEntity WHERE idPeminjaman NOT LIKE 'PL%';
+
+jumlahLokal:
+SELECT COUNT(*) FROM PeminjamanEntity WHERE idPeminjaman LIKE 'PL%';

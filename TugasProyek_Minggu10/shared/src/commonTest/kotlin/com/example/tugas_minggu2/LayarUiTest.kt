@@ -16,6 +16,8 @@ import com.example.tugas_minggu2.ui.screen.DetailViewModel
 import com.example.tugas_minggu2.ui.screen.FormBuktiPeminjamanScreen
 import com.example.tugas_minggu2.ui.screen.PeminjamanDetailScreen
 import com.example.tugas_minggu2.ui.screen.PeminjamanListScreen
+import com.example.tugas_minggu2.ui.viewmodel.DaftarPeminjamanViewModel
+import com.example.tugas_minggu2.ui.viewmodel.FormPeminjamanViewModel
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
@@ -25,17 +27,23 @@ class LayarUiTest {
     @Test
     fun layar1_daftarPeminjaman_menampilkanJudulDaftarDanFabBerfungsi() = runComposeUiTest {
         var tombolTambahDitekan = false
+        val vm = DaftarPeminjamanViewModel(FakeRepositoriPeminjaman())
 
         setContent {
             MaterialTheme {
                 PeminjamanListScreen(
+                    vm = vm,
                     onTambahClick = { tombolTambahDitekan = true }
                 )
             }
         }
 
+        waitUntil(timeoutMillis = 3_000) {
+            onAllNodesWithText("Ruang Sidang Utama").fetchSemanticsNodes().isNotEmpty()
+        }
         onNodeWithText("Peminjaman Ruang Kelas & LAB").assertIsDisplayed()
-        onNodeWithText("Lab Pemrograman 1").assertIsDisplayed()
+        // Urutan terbaru di atas: P010 (2026-11-02) tampil paling awal
+        onNodeWithText("Ruang Sidang Utama").assertIsDisplayed()
         onNodeWithContentDescription("Tambah Peminjaman").performClick()
         assertTrue(tombolTambahDitekan)
     }
@@ -43,7 +51,7 @@ class LayarUiTest {
     @Test
     fun layar2_detailPeminjaman_menampilkanDataDanTombolKembaliBerfungsi() = runComposeUiTest {
         var kembaliDitekan = false
-        val vm = DetailViewModel()
+        val vm = DetailViewModel(FakeRepositoriPeminjaman())
 
         setContent {
             MaterialTheme {
@@ -72,6 +80,7 @@ class LayarUiTest {
                 FormBuktiPeminjamanScreen(
                     pengelolaBukti = pengelolaBukti,
                     onKembali = {},
+                    vm = FormPeminjamanViewModel(FakeRepositoriPeminjaman()),
                     asistenVm = asistenVm
                 )
             }
