@@ -14,7 +14,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
-import com.example.tugas_minggu2.data.PeminjamanDataPenyimpanan
+import com.example.tugas_minggu2.data.RepositoriPeminjaman
 import com.example.tugas_minggu2.model.Peminjaman
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -27,14 +27,16 @@ sealed class DetailUiState {
     data class Gagal(val pesan: String) : DetailUiState()
 }
 
-// ViewModel detail: mengambil data dari tempat penyimpanan berdasarkan ID
-class DetailViewModel : ViewModel() {
+// ViewModel detail: mengambil data dari database lokal berdasarkan ID
+class DetailViewModel(
+    private val sumber: RepositoriPeminjaman
+) : ViewModel() {
     private val _uiState = MutableStateFlow<DetailUiState>(DetailUiState.Memuat)
     val uiState: StateFlow<DetailUiState> = _uiState.asStateFlow()
 
     fun muatDetail(idPeminjaman: String) {
         _uiState.value = DetailUiState.Memuat
-        val data = PeminjamanDataPenyimpanan.ambilBerdasarkanId(idPeminjaman)
+        val data = sumber.ambil(idPeminjaman)
         if (data != null) {
             _uiState.value = DetailUiState.Berhasil(data)
         } else {
@@ -48,7 +50,7 @@ class DetailViewModel : ViewModel() {
 fun PeminjamanDetailScreen(
     idPeminjaman: String,
     onBackClick: () -> Unit,
-    viewModel: DetailViewModel = remember { DetailViewModel() }
+    viewModel: DetailViewModel
 ) {
     val state by viewModel.uiState.collectAsState()
 

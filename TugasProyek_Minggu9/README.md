@@ -112,3 +112,12 @@ fun susunPromptPeminjaman(deskripsiKebutuhan: String) = buildString {
 - `shared/src/commonMain/kotlin/com/example/tugas_minggu2/ui/asisten/KartuSaranPeminjaman.kt`
 - `shared/src/commonMain/kotlin/com/example/tugas_minggu2/ui/screen/FormBuktiPeminjamanScreen.kt`
 - `shared/src/commonTest/kotlin/com/example/tugas_minggu2/AsistenPeminjamanTest.kt`
+
+---
+
+## Fitur Minggu Sebelumnya yang Dibawa
+
+- **Minggu 3-5:** filter + urutan, form `KolomTeks` + validasi, `NavHost` lima rute + tiga tab.
+- **Minggu 6-7:** data REST, tiga keadaan, SQLDelight offline-first, draf form otomatis.
+- **Minggu 8:** foto bukti kamera dengan alur izin (tetap jalan saat izin ditolak).
+- Tombol **Pakai Saran** kini mengisi form utama (`terapkanSaran`): nama ruangan, jenis ruangan, dan prioritas tetap bisa diubah sebelum dikirim.
