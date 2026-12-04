@@ -88,9 +88,9 @@ class ViewModelDanUiStateTest {
         advanceUntilIdle()
         val state = vm.ui.value
         assertTrue(state is AsistenPeminjamanUiState.Saran)
-        assertEquals("Laboratorium Komputer", state.saran.jenisRuang)
-        assertEquals("Labtek 1 Lab Komputer A", state.saran.ruangan)
-        assertEquals("Tinggi", state.saran.prioritas)
+        assertEquals("Laboratorium Komputer", state.isi.jenisRuang)
+        assertEquals("Labtek 1 Lab Komputer A", state.isi.ruangan)
+        assertEquals("Tinggi", state.isi.prioritas)
     }
 
     @Test

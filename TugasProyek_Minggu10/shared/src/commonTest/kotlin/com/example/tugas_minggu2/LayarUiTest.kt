@@ -3,6 +3,7 @@ package com.example.tugas_minggu2
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -77,10 +78,13 @@ class LayarUiTest {
         }
 
         onNodeWithText("Ajukan Peminjaman + Asisten AI").assertIsDisplayed()
-        onNodeWithText("Ceritakan kebutuhan peminjaman ruang").performTextInput("Praktikum mobile di Labtek 1")
+        onNodeWithText("Deskripsi Kebutuhan Kegiatan (tanpa NIM/nama pribadi)")
+            .performTextInput("Praktikum mobile di Labtek 1")
         onNodeWithText("Minta Saran AI").performClick()
 
-        waitForIdle()
+        waitUntil(timeoutMillis = 3_000) {
+            onAllNodesWithText("Saran AI Peminjaman").fetchSemanticsNodes().isNotEmpty()
+        }
         onNodeWithText("Saran AI Peminjaman").assertIsDisplayed()
         onNodeWithText("Abaikan").performClick()
         onNodeWithText("Saran AI Peminjaman").assertDoesNotExist()
