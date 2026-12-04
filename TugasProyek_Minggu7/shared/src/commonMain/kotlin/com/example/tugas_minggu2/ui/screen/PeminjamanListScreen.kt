@@ -1,6 +1,7 @@
 package com.example.tugas_minggu2.ui.screen
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -9,9 +10,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -21,6 +21,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.tugas_minggu2.model.Peminjaman
 import com.example.tugas_minggu2.model.StatusPeminjaman
+import com.example.tugas_minggu2.ui.components.BarisFilterStatus
+import com.example.tugas_minggu2.ui.components.FilterStatus
+import com.example.tugas_minggu2.ui.components.saringDanUrutkan
 import com.example.tugas_minggu2.ui.viewmodel.DaftarPeminjamanUiState
 import com.example.tugas_minggu2.ui.viewmodel.DaftarPeminjamanViewModel
 
@@ -28,9 +31,11 @@ import com.example.tugas_minggu2.ui.viewmodel.DaftarPeminjamanViewModel
 @Composable
 fun PeminjamanListScreen(
     vm: DaftarPeminjamanViewModel,
-    onTambahClick: () -> Unit
+    onItemClick: (String) -> Unit = {},
+    onTambahClick: () -> Unit = {}
 ) {
     val state by vm.uiState.collectAsState()
+    var filterAktif by rememberSaveable { mutableStateOf(FilterStatus.SEMUA) }
 
     Scaffold(
         topBar = {
@@ -38,7 +43,7 @@ fun PeminjamanListScreen(
                 title = { Text("Peminjaman Ruang Kelas & LAB") },
                 actions = {
                     IconButton(onClick = vm::muat) {
-                        Icon(Icons.Default.Refresh, contentDescription = "Segarkan")
+                        Icon(Icons.Default.Refresh, contentDescription = "Muat ulang")
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -94,14 +99,28 @@ fun PeminjamanListScreen(
                 }
 
                 is DaftarPeminjamanUiState.Berhasil -> {
-                    LazyColumn(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        items(currentState.daftar, key = { it.idPeminjaman }) { peminjaman ->
-                            PeminjamanItemCard(peminjaman = peminjaman)
+                    val daftarTampil = remember(currentState.daftar, filterAktif) {
+                        currentState.daftar.saringDanUrutkan(filterAktif)
+                    }
+
+                    Column(modifier = Modifier.fillMaxSize()) {
+                        BarisFilterStatus(
+                            filterAktif = filterAktif,
+                            onPilih = { filterAktif = it }
+                        )
+
+                        LazyColumn(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(horizontal = 16.dp, vertical = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            items(daftarTampil, key = { it.idPeminjaman }) { peminjaman ->
+                                PeminjamanItemCard(
+                                    peminjaman = peminjaman,
+                                    onClick = { onItemClick(peminjaman.idPeminjaman) }
+                                )
+                            }
                         }
                     }
                 }
@@ -111,9 +130,14 @@ fun PeminjamanListScreen(
 }
 
 @Composable
-fun PeminjamanItemCard(peminjaman: Peminjaman) {
+fun PeminjamanItemCard(
+    peminjaman: Peminjaman,
+    onClick: () -> Unit = {}
+) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
         shape = RoundedCornerShape(12.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
@@ -166,9 +190,9 @@ fun PeminjamanItemCard(peminjaman: Peminjaman) {
 @Composable
 fun StatusLabel(status: StatusPeminjaman) {
     val (text, backgroundColor) = when (status) {
-        is StatusPeminjaman.Diajukan -> "Diajukan" to Color(0xFFFF9800)
-        is StatusPeminjaman.Disetujui -> "Disetujui" to Color(0xFF4CAF50)
-        is StatusPeminjaman.Ditolak -> "Ditolak" to Color(0xFFE53935)
+        is StatusPeminjaman.Diajukan -> "Diajukan" to Color(0xFFFF9800)   // Oranye
+        is StatusPeminjaman.Disetujui -> "Disetujui" to Color(0xFF4CAF50) // Hijau
+        is StatusPeminjaman.Ditolak -> "Ditolak" to Color(0xFFE53935)     // Merah
     }
 
     Box(

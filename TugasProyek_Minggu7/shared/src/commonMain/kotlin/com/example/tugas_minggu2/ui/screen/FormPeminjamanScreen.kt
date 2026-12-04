@@ -2,6 +2,7 @@ package com.example.tugas_minggu2.ui.screen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -14,7 +15,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -25,26 +26,28 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.example.tugas_minggu2.ui.components.KolomTeks
 import com.example.tugas_minggu2.ui.viewmodel.FormPeminjamanViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FormPeminjamanScreen(
-    vm: FormPeminjamanViewModel,
-    onKembali: () -> Unit
+    onKembali: () -> Unit,
+    onSelesaiSimpan: (String) -> Unit,
+    vm: FormPeminjamanViewModel
 ) {
     val state by vm.uiState.collectAsState()
 
-    LaunchedEffect(state.pesan) {
-        if (state.pesan == "Peminjaman terkirim") {
-            onKembali()
+    LaunchedEffect(state.idTersimpan) {
+        state.idTersimpan?.let { idBaru ->
+            onSelesaiSimpan(idBaru)
         }
     }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Form Peminjaman (Draf Otomatis)") },
+                title = { Text("Ajukan Peminjaman") },
                 navigationIcon = {
                     IconButton(onClick = onKembali) {
                         Icon(
@@ -66,7 +69,7 @@ fun FormPeminjamanScreen(
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
                 text = "Setiap perubahan otomatis tersimpan ke tabel Draf SQLite.",
@@ -74,61 +77,39 @@ fun FormPeminjamanScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            OutlinedTextField(
-                value = state.namaPeminjam,
-                onValueChange = vm::ubahNama,
-                label = { Text("Nama Peminjam") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
-            )
+            KolomTeks("Nama Peminjam", state.namaPeminjam, vm::ubahNama, state.galatNama, "Contoh: Rina Kartika")
+            KolomTeks("NIM Peminjam", state.nimPeminjam, vm::ubahNim, state.galatNim, "Contoh: 123140099")
+            KolomTeks("Nama Ruangan / LAB", state.namaRuangan, vm::ubahRuangan, state.galatRuangan, "Contoh: Lab Pemrograman 2")
+            KolomTeks("Tanggal Peminjaman", state.tanggalPeminjaman, vm::ubahTanggal, state.galatTanggal, "Contoh: 2026-11-05")
+            KolomTeks("Catatan (Opsional)", state.catatan, vm::ubahCatatan, null, "Contoh: Praktikum PAM")
 
-            OutlinedTextField(
-                value = state.nimPeminjam,
-                onValueChange = vm::ubahNim,
-                label = { Text("NIM Peminjam") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            OutlinedTextField(
-                value = state.namaRuangan,
-                onValueChange = vm::ubahRuangan,
-                label = { Text("Nama Ruangan / LAB") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            OutlinedTextField(
-                value = state.tanggalPeminjaman,
-                onValueChange = vm::ubahTanggal,
-                label = { Text("Tanggal Peminjaman (YYYY-MM-DD)") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            OutlinedTextField(
-                value = state.catatan,
-                onValueChange = vm::ubahCatatan,
-                label = { Text("Catatan (Opsional)") },
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Button(
-                onClick = vm::kirim,
-                enabled = state.bisaKirim,
-                modifier = Modifier.fillMaxWidth()
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text(if (state.sedangMengirim) "Mengirim..." else "Kirim Peminjaman")
+                OutlinedButton(
+                    onClick = vm::kosongkan,
+                    enabled = !state.sedangMenyimpan,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("Kosongkan")
+                }
+
+                Button(
+                    onClick = vm::simpan,
+                    enabled = state.bisaSimpan,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text(if (state.sedangMenyimpan) "Mengirim..." else "Kirim")
+                }
             }
 
             state.pesan?.let { pesan ->
                 Text(
                     text = pesan,
-                    color = if (pesan == "Peminjaman terkirim") {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.error
-                    }
+                    color = MaterialTheme.colorScheme.error
                 )
             }
         }

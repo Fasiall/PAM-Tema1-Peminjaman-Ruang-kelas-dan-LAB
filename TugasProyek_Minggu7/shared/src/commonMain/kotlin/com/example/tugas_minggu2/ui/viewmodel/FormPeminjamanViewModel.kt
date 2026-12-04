@@ -3,7 +3,7 @@ package com.example.tugas_minggu2.ui.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.tugas_minggu2.data.DrafPeminjaman
-import com.example.tugas_minggu2.data.SumberPeminjamanOffline
+import com.example.tugas_minggu2.data.RepositoriPeminjaman
 import com.example.tugas_minggu2.data.pesanUntuk
 import com.example.tugas_minggu2.model.Peminjaman
 import com.example.tugas_minggu2.model.RuangLab
@@ -21,25 +21,44 @@ data class FormPeminjamanUiState(
     val namaRuangan: String = "",
     val tanggalPeminjaman: String = "",
     val catatan: String = "",
-    val sedangMengirim: Boolean = false,
+    val sedangMenyimpan: Boolean = false,
+    val idTersimpan: String? = null,
     val pesan: String? = null
 ) {
-    val bisaKirim: Boolean
-        get() = !sedangMengirim &&
+    val galatNama: String?
+        get() = if (namaPeminjam.isNotBlank() && namaPeminjam.trim().length < 3) "Minimal 3 huruf" else null
+
+    val galatNim: String?
+        get() = if (nimPeminjam.isNotBlank() && (nimPeminjam.length < 8 || !nimPeminjam.all { it.isDigit() })) {
+            "NIM minimal 8 digit angka"
+        } else null
+
+    val galatRuangan: String?
+        get() = if (namaRuangan.isNotBlank() && namaRuangan.trim().length < 3) "Minimal 3 huruf" else null
+
+    val galatTanggal: String?
+        get() = if (tanggalPeminjaman.isNotBlank() && tanggalPeminjaman.trim().length < 8) {
+            "Contoh format: 2026-11-05"
+        } else null
+
+    val bisaSimpan: Boolean
+        get() = !sedangMenyimpan &&
             namaPeminjam.trim().length >= 3 &&
             nimPeminjam.length >= 8 &&
+            nimPeminjam.all { it.isDigit() } &&
             namaRuangan.trim().length >= 3 &&
             tanggalPeminjaman.trim().length >= 8
 }
 
 class FormPeminjamanViewModel(
-    private val sumber: SumberPeminjamanOffline
+    private val sumber: RepositoriPeminjaman
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(FormPeminjamanUiState())
     val uiState: StateFlow<FormPeminjamanUiState> = _uiState.asStateFlow()
 
     init {
+        // Isi form yang belum terkirim kembali muncul setelah aplikasi dibuka ulang
         sumber.ambilDraf()?.let { draf ->
             _uiState.update {
                 it.copy(
@@ -78,6 +97,11 @@ class FormPeminjamanViewModel(
         simpanDraf()
     }
 
+    fun kosongkan() {
+        _uiState.value = FormPeminjamanUiState()
+        sumber.hapusDraf()
+    }
+
     private fun simpanDraf() {
         val s = _uiState.value
         sumber.simpanDraf(
@@ -91,30 +115,32 @@ class FormPeminjamanViewModel(
         )
     }
 
-    fun kirim() {
+    fun simpan() {
         val s = _uiState.value
-        if (!s.bisaKirim) return
+        if (!s.bisaSimpan) return
 
         viewModelScope.launch {
-            _uiState.update { it.copy(sedangMengirim = true, pesan = null) }
+            _uiState.update { it.copy(sedangMenyimpan = true, pesan = null) }
+            val jenis = if (s.namaRuangan.contains("lab", ignoreCase = true)) "LAB" else "Kelas"
             _uiState.value = try {
-                sumber.kirim(
+                val hasil = sumber.kirim(
                     Peminjaman(
                         idPeminjaman = "PNEW",
                         namaPeminjam = s.namaPeminjam.trim(),
                         nimPeminjam = s.nimPeminjam.trim(),
                         tanggalPeminjaman = s.tanggalPeminjaman.trim(),
-                        ruangLab = RuangLab("RNEW", s.namaRuangan.trim(), 40, "LAB", null),
+                        ruangLab = RuangLab("RNEW", s.namaRuangan.trim(), 40, jenis, null),
                         status = StatusPeminjaman.Diajukan,
                         catatanAdmin = s.catatan.trim().ifBlank { null }
                     )
                 )
                 sumber.hapusDraf()
-                FormPeminjamanUiState(pesan = "Peminjaman terkirim")
+                FormPeminjamanUiState(idTersimpan = hasil.idPeminjaman)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                s.copy(sedangMengirim = false, pesan = pesanUntuk(e))
+                // Gagal kirim (misalnya offline): isi form tetap aman di tabel draf
+                s.copy(sedangMenyimpan = false, pesan = pesanUntuk(e))
             }
         }
     }

@@ -2,7 +2,7 @@ package com.example.tugas_minggu2.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.tugas_minggu2.data.SumberPeminjamanOffline
+import com.example.tugas_minggu2.data.RepositoriPeminjaman
 import com.example.tugas_minggu2.data.pesanUntuk
 import com.example.tugas_minggu2.model.Peminjaman
 import kotlinx.coroutines.CancellationException
@@ -18,13 +18,14 @@ sealed interface DaftarPeminjamanUiState {
 }
 
 class DaftarPeminjamanViewModel(
-    private val sumber: SumberPeminjamanOffline
+    private val sumber: RepositoriPeminjaman
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<DaftarPeminjamanUiState>(DaftarPeminjamanUiState.Memuat)
     val uiState: StateFlow<DaftarPeminjamanUiState> = _uiState.asStateFlow()
 
     init {
+        // Layar selalu membaca database lokal, jadi daftar tetap tampil saat mode pesawat
         viewModelScope.launch {
             sumber.pantauSemua().collect { daftarLokal ->
                 if (daftarLokal.isNotEmpty()) {

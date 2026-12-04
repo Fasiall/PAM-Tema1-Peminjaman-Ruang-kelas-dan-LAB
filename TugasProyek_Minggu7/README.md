@@ -20,3 +20,13 @@
 4. **Tabel `Draf` Otomatis:**
    - [`Draf.sq`](./shared/src/commonMain/sqldelight/com/example/tugas_minggu2/database/Draf.sq) (`ambil`, `simpan`, `hapus`).
    - [`FormPeminjamanViewModel.kt`](./shared/src/commonMain/kotlin/com/example/tugas_minggu2/ui/viewmodel/FormPeminjamanViewModel.kt) & [`FormPeminjamanScreen.kt`](./shared/src/commonMain/kotlin/com/example/tugas_minggu2/ui/screen/FormPeminjamanScreen.kt) otomatis menyimpan draf saat mengetik, memuatnya kembali saat form dibuka ulang, dan menghapusnya setelah peminjaman berhasil dikirim.
+
+---
+
+## Fitur Minggu Sebelumnya yang Dibawa
+
+- **Minggu 3:** filter status dan urutan terbaru di atas.
+- **Minggu 4:** form `KolomTeks` + validasi (`galatNama`, `galatNim`, dst.), sekarang ditambah draf otomatis.
+- **Minggu 5:** `NavHost` lima rute + tiga tab; layar Detail, Ruangan, dan Profil membaca database lokal.
+- **Minggu 6:** data REST (`PeminjamanApi`) dengan tiga keadaan dan tombol **Coba lagi**.
+- Antarmuka [`RepositoriPeminjaman.kt`](./shared/src/commonMain/kotlin/com/example/tugas_minggu2/data/RepositoriPeminjaman.kt) memisahkan ViewModel dari SQLite sehingga test memakai `FakeRepositoriPeminjaman`. Test desktop `drafFormKembaliSetelahAplikasiDibukaUlang` membuktikan draf kembali setelah aplikasi dibuka ulang.

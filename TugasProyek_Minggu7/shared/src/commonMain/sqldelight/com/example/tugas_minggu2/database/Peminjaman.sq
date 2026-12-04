@@ -34,3 +34,9 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 hapusSemua:
 DELETE FROM PeminjamanEntity;
+
+hapusDataServer:
+DELETE FROM PeminjamanEntity WHERE idPeminjaman NOT LIKE 'PL%';
+
+jumlahLokal:
+SELECT COUNT(*) FROM PeminjamanEntity WHERE idPeminjaman LIKE 'PL%';
