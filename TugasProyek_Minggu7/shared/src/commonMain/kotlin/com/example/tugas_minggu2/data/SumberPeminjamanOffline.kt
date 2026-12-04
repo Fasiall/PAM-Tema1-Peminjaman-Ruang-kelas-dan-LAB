@@ -6,7 +6,7 @@ import com.example.tugas_minggu2.data.model.PeminjamanBaruDto
 import com.example.tugas_minggu2.data.model.kePeminjaman
 import com.example.tugas_minggu2.data.network.PeminjamanApi
 import com.example.tugas_minggu2.database.AppDatabase
-import com.example.tugas_minggu2.database.PeminjamanEntity
+import com.example.tugasminggu2.database.PeminjamanEntity
 import com.example.tugas_minggu2.model.Peminjaman
 import com.example.tugas_minggu2.model.RuangLab
 import com.example.tugas_minggu2.model.StatusPeminjaman

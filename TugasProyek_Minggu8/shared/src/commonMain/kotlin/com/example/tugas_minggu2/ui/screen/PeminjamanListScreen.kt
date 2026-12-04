@@ -21,7 +21,9 @@ import com.example.tugas_minggu2.model.StatusPeminjaman
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PeminjamanListScreen() {
+fun PeminjamanListScreen(
+    onTambahClick: () -> Unit = {}
+) {
     val dummyPeminjamanList = listOf(
         Peminjaman("P001", "Ahmad Fauzi", "123140001", "2026-10-24", RuangLab("R01", "Lab Pemrograman 1", 40, "LAB", "PC Core i7, AC"), StatusPeminjaman.Diajukan, "Menunggu konfirmasi admin"),
         Peminjaman("P002", "Siti Aminah", "123140002", "2026-10-25", RuangLab("R02", "Ruang Kuliah A.2.1", 50, "Kelas", "Proyektor, Papan Tulis"), StatusPeminjaman.Disetujui, null),
@@ -47,7 +49,7 @@ fun PeminjamanListScreen() {
         },
         floatingActionButton = {
             FloatingActionButton(
-                onClick = { /* Belum perlu berfungsi sesuai instruksi */ },
+                onClick = onTambahClick,
                 containerColor = MaterialTheme.colorScheme.primary
             ) {
                 Icon(Icons.Default.Add, contentDescription = "Tambah Peminjaman", tint = Color.White)

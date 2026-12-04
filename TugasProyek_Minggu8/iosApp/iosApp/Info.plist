@@ -4,5 +4,7 @@
 <dict>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Foto membantu petugas memverifikasi bukti peminjaman ruang kelas dan LAB.</string>
 </dict>
 </plist>
