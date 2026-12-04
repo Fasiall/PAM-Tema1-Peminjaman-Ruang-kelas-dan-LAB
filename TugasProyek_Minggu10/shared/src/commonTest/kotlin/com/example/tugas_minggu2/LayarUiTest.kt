@@ -3,6 +3,8 @@ package com.example.tugas_minggu2
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -97,5 +99,30 @@ class LayarUiTest {
         onNodeWithText("Saran AI Peminjaman").assertIsDisplayed()
         onNodeWithText("Abaikan").performClick()
         onNodeWithText("Saran AI Peminjaman").assertDoesNotExist()
+    }
+
+    @Test
+    fun kirimAktifSetelahFormDiisi() = runComposeUiTest {
+        val vm = FormPeminjamanViewModel(FakeRepositoriPeminjaman())
+        val asistenVm = AsistenPeminjamanViewModel(AsistenPeminjamanPalsu())
+        val pengelolaBukti = FakePengelolaBerkasBukti()
+
+        setContent {
+            MaterialTheme {
+                FormBuktiPeminjamanScreen(
+                    pengelolaBukti = pengelolaBukti,
+                    onKembali = {},
+                    vm = vm,
+                    asistenVm = asistenVm
+                )
+            }
+        }
+
+        onNodeWithText("Kirim Pengajuan").assertIsNotEnabled()
+        onNodeWithText("Nama Peminjam").performTextInput("Rina Kartika")
+        onNodeWithText("NIM Peminjam").performTextInput("124140099")
+        onNodeWithText("Nama Ruangan / LAB").performTextInput("Labtek 1 Lab Komputer A")
+        onNodeWithText("Tanggal Peminjaman").performTextInput("2026-12-10")
+        onNodeWithText("Kirim Pengajuan").assertIsEnabled()
     }
 }

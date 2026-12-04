@@ -87,4 +87,35 @@ class FormDanDaftarViewModelTest {
         assertEquals("Laboratorium Komputer", repo.ambil(idBaru)?.ruangLab?.jenis)
         assertNull(repo.ambilDraf())
     }
+
+    @Test
+    fun kirimBerhasilMengosongkanForm() = runTest {
+        val sumber = FakeRepositoriPeminjaman(awal = emptyList())
+        val vm = FormPeminjamanViewModel(sumber)
+        vm.ubahNama("Rina Kartika")
+        vm.ubahNim("124140099")
+        vm.ubahRuangan("GKU 1 R201")
+        vm.ubahTanggal("2026-12-10")
+        vm.simpan()
+        advanceUntilIdle()
+        val idBaru = vm.uiState.value.idTersimpan
+        assertNotNull(idBaru)
+        assertNotNull(sumber.ambil(idBaru))
+        assertEquals("", vm.uiState.value.namaPeminjam)
+    }
+
+    @Test
+    fun kirimGagalTidakMenghapusIsian() = runTest {
+        val sumber = FakeRepositoriPeminjaman()
+        sumber.gagal = true
+        val vm = FormPeminjamanViewModel(sumber)
+        vm.ubahNama("Rina Kartika")
+        vm.ubahNim("124140099")
+        vm.ubahRuangan("GKU 1 R201")
+        vm.ubahTanggal("2026-12-10")
+        vm.simpan()
+        advanceUntilIdle()
+        assertEquals("Rina Kartika", vm.uiState.value.namaPeminjam)
+        assertNotNull(vm.uiState.value.pesan)
+    }
 }

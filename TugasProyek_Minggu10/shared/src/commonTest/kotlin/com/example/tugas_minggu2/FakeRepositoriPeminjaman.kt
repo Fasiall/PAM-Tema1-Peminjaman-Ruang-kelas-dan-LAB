@@ -17,16 +17,19 @@ class FakeRepositoriPeminjaman(
         private set
     var jumlahSegarkan = 0
         private set
+    var gagal = false
 
     override fun pantauSemua(): Flow<List<Peminjaman>> = daftar
 
     override fun ambil(id: String): Peminjaman? = daftar.value.find { it.idPeminjaman == id }
 
     override suspend fun segarkan() {
+        if (gagal) error("internet kampus mati")
         jumlahSegarkan++
     }
 
     override suspend fun kirim(baru: Peminjaman): Peminjaman {
+        if (gagal) error("internet kampus mati")
         val hasil = baru.copy(idPeminjaman = "PL" + (daftar.value.size + 1).toString().padStart(3, '0'))
         daftar.update { listOf(hasil) + it }
         return hasil
