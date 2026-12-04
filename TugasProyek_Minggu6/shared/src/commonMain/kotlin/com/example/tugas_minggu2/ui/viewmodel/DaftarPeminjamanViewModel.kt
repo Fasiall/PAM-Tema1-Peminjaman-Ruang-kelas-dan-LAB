@@ -2,11 +2,10 @@ package com.example.tugas_minggu2.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.tugas_minggu2.data.PeminjamanDataPenyimpanan
 import com.example.tugas_minggu2.data.Sumber
 import com.example.tugas_minggu2.data.pesanUntuk
 import com.example.tugas_minggu2.model.Peminjaman
-import com.example.tugas_minggu2.model.RuangLab
-import com.example.tugas_minggu2.model.StatusPeminjaman
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -27,6 +26,14 @@ class DaftarPeminjamanViewModel(
     val uiState: StateFlow<DaftarPeminjamanUiState> = _uiState.asStateFlow()
 
     init {
+        // Pengajuan baru dari layar form ikut tampil tanpa memuat ulang dari server
+        viewModelScope.launch {
+            PeminjamanDataPenyimpanan.daftar.collect { daftar ->
+                if (_uiState.value is DaftarPeminjamanUiState.Berhasil) {
+                    _uiState.value = DaftarPeminjamanUiState.Berhasil(daftar)
+                }
+            }
+        }
         muat()
     }
 
@@ -34,41 +41,12 @@ class DaftarPeminjamanViewModel(
         viewModelScope.launch {
             _uiState.value = DaftarPeminjamanUiState.Memuat
             _uiState.value = try {
-                DaftarPeminjamanUiState.Berhasil(sumber.semua())
+                PeminjamanDataPenyimpanan.gantiDataServer(sumber.semua())
+                DaftarPeminjamanUiState.Berhasil(PeminjamanDataPenyimpanan.daftarPeminjaman)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 DaftarPeminjamanUiState.Gagal(pesanUntuk(e))
-            }
-        }
-    }
-
-    fun kirimBaru(namaRuangan: String, catatan: String) {
-        val stateSaatIni = _uiState.value
-        val daftarLama = if (stateSaatIni is DaftarPeminjamanUiState.Berhasil) {
-            stateSaatIni.daftar
-        } else {
-            emptyList()
-        }
-
-        viewModelScope.launch {
-            try {
-                val hasil = sumber.kirim(
-                    Peminjaman(
-                        idPeminjaman = "PNEW",
-                        namaPeminjam = "Mahasiswa ITERA",
-                        nimPeminjam = "123140099",
-                        tanggalPeminjaman = "2026-11-05",
-                        ruangLab = RuangLab("RNEW", namaRuangan.trim(), 40, "LAB", null),
-                        status = StatusPeminjaman.Diajukan,
-                        catatanAdmin = catatan.trim().ifBlank { null }
-                    )
-                )
-                _uiState.value = DaftarPeminjamanUiState.Berhasil(listOf(hasil) + daftarLama)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                _uiState.value = DaftarPeminjamanUiState.Gagal(pesanUntuk(e))
             }
         }
     }

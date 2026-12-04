@@ -14,6 +14,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.tugas_minggu2.data.PeminjamanDataPenyimpanan
 import com.example.tugas_minggu2.model.Peminjaman
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -48,7 +49,7 @@ class DetailViewModel : ViewModel() {
 fun PeminjamanDetailScreen(
     idPeminjaman: String,
     onBackClick: () -> Unit,
-    viewModel: DetailViewModel = remember { DetailViewModel() }
+    viewModel: DetailViewModel = viewModel(key = "detail_$idPeminjaman") { DetailViewModel() }
 ) {
     val state by viewModel.uiState.collectAsState()
 

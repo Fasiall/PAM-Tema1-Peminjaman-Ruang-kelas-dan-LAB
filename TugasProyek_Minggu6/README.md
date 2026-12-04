@@ -32,3 +32,11 @@ Di [`PeminjamanListScreen.kt`](./shared/src/commonMain/kotlin/com/example/tugas_
 - **`Memuat`**: menampilkan `CircularProgressIndicator`.
 - **`Berhasil`**: menampilkan daftar `PeminjamanItemCard` dari server + FAB `+` untuk `POST` peminjaman baru.
 - **`Gagal`**: menampilkan pesan error ramah pengguna dan tombol **`Coba lagi`** (`vm::muat`).
+
+---
+
+## Fitur Minggu Sebelumnya yang Dibawa
+
+- **Minggu 3:** filter status dan urutan terbaru di atas, diterapkan pada data dari REST API.
+- **Minggu 4:** form `KolomTeks` + validasi lewat [`FormPeminjamanViewModel.kt`](./shared/src/commonMain/kotlin/com/example/tugas_minggu2/ui/viewmodel/FormPeminjamanViewModel.kt); tombol Kirim melakukan `POST` lewat `Sumber`, lalu data baru tampil di daftar.
+- **Minggu 5:** `NavHost` dengan lima rute (Beranda, Detail, Form, Ruangan, Profil), kartu membuka detail, tiga tab dengan `popUpTo`, `saveState`, `restoreState`.

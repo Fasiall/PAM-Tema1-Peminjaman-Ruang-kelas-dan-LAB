@@ -1,6 +1,7 @@
 package com.example.tugas_minggu2.ui.screen
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -10,6 +11,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -19,16 +21,21 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.tugas_minggu2.model.Peminjaman
 import com.example.tugas_minggu2.model.StatusPeminjaman
+import com.example.tugas_minggu2.ui.components.BarisFilterStatus
+import com.example.tugas_minggu2.ui.components.FilterStatus
+import com.example.tugas_minggu2.ui.components.saringDanUrutkan
 import com.example.tugas_minggu2.ui.viewmodel.DaftarPeminjamanUiState
 import com.example.tugas_minggu2.ui.viewmodel.DaftarPeminjamanViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PeminjamanListScreen(
-    vm: DaftarPeminjamanViewModel
+    vm: DaftarPeminjamanViewModel,
+    onItemClick: (String) -> Unit = {},
+    onTambahClick: () -> Unit = {}
 ) {
     val state by vm.uiState.collectAsState()
-    var tampilDialogTambah by remember { mutableStateOf(false) }
+    var filterAktif by rememberSaveable { mutableStateOf(FilterStatus.SEMUA) }
 
     Scaffold(
         topBar = {
@@ -47,7 +54,7 @@ fun PeminjamanListScreen(
         },
         floatingActionButton = {
             FloatingActionButton(
-                onClick = { tampilDialogTambah = true },
+                onClick = onTambahClick,
                 containerColor = MaterialTheme.colorScheme.primary
             ) {
                 Icon(Icons.Default.Add, contentDescription = "Tambah Peminjaman", tint = Color.White)
@@ -92,67 +99,45 @@ fun PeminjamanListScreen(
                 }
 
                 is DaftarPeminjamanUiState.Berhasil -> {
-                    LazyColumn(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        items(currentState.daftar, key = { it.idPeminjaman }) { peminjaman ->
-                            PeminjamanItemCard(peminjaman = peminjaman)
+                    val daftarTampil = remember(currentState.daftar, filterAktif) {
+                        currentState.daftar.saringDanUrutkan(filterAktif)
+                    }
+
+                    Column(modifier = Modifier.fillMaxSize()) {
+                        BarisFilterStatus(
+                            filterAktif = filterAktif,
+                            onPilih = { filterAktif = it }
+                        )
+
+                        LazyColumn(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(horizontal = 16.dp, vertical = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            items(daftarTampil, key = { it.idPeminjaman }) { peminjaman ->
+                                PeminjamanItemCard(
+                                    peminjaman = peminjaman,
+                                    onClick = { onItemClick(peminjaman.idPeminjaman) }
+                                )
+                            }
                         }
                     }
                 }
             }
         }
     }
-
-    if (tampilDialogTambah) {
-        var namaRuangan by remember { mutableStateOf("") }
-        var catatan by remember { mutableStateOf("") }
-
-        AlertDialog(
-            onDismissRequest = { tampilDialogTambah = false },
-            title = { Text("Ajukan Peminjaman Baru (POST)") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
-                        value = namaRuangan,
-                        onValueChange = { namaRuangan = it },
-                        label = { Text("Nama Ruangan / LAB") },
-                        singleLine = true
-                    )
-                    OutlinedTextField(
-                        value = catatan,
-                        onValueChange = { catatan = it },
-                        label = { Text("Catatan") }
-                    )
-                }
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        vm.kirimBaru(namaRuangan, catatan)
-                        tampilDialogTambah = false
-                    },
-                    enabled = namaRuangan.trim().length >= 3
-                ) {
-                    Text("Kirim")
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { tampilDialogTambah = false }) {
-                    Text("Batal")
-                }
-            }
-        )
-    }
 }
 
 @Composable
-fun PeminjamanItemCard(peminjaman: Peminjaman) {
+fun PeminjamanItemCard(
+    peminjaman: Peminjaman,
+    onClick: () -> Unit = {}
+) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
         shape = RoundedCornerShape(12.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
