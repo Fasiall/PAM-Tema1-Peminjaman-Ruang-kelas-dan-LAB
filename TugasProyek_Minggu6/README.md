@@ -1,78 +1,34 @@
-This is a Kotlin Multiplatform project targeting Android, iOS.
+# Tugas Proyek Minggu 6 — Networking REST API dengan Ktor
 
-- [/iosApp](./iosApp/iosApp) contains an iOS application. Even if you’re sharing your UI with Compose Multiplatform,
-  you need this entry point for your iOS app. This is also where you should add SwiftUI code for your project.
-
-- [/shared](./shared/src) is for code that will be shared across your Compose Multiplatform applications.
-  It contains several subfolders:
-  - [commonMain](./shared/src/commonMain/kotlin) is for code that’s common for all targets.
-  - Other folders are for Kotlin code that will be compiled for only the platform indicated in the folder name.
-    For example, if you want to use Apple’s CoreCrypto for the iOS part of your Kotlin app,
-    the [iosMain](./shared/src/iosMain/kotlin) folder would be the right place for such calls.
-    Similarly, if you want to edit the Desktop (JVM) specific part, the [jvmMain](./shared/src/jvmMain/kotlin)
-    folder is the appropriate location.
-
-### Running the apps
-
-Use the run configurations provided by the run widget in your IDE's toolbar. You can also use these commands and options:
-
-- Android app: `./gradlew :androidApp:assembleDebug`
-- iOS app: open the [/iosApp](./iosApp) directory in Xcode and run it from there.
-
-### Running tests
-
-Use the run button in your IDE's editor gutter, or run tests using Gradle tasks:
-
-- Android tests: `./gradlew :shared:testAndroidHostTest`
-- iOS tests: `./gradlew :shared:iosSimulatorArm64Test`
+## Tema Proyek
+**Peminjaman Ruang Kelas dan LAB**
 
 ---
 
-## Modul 6: Networking REST API dengan Ktor
+## Checkpoint Kelompok Minggu 6
 
-### Tema Proyek:
-**Peminjaman Ruang Kelas dan Lab**
+### 1. Server / API yang Dipilih
+- **Base URL (satu konstanta di [`ApiConfig.kt`](./shared/src/commonMain/kotlin/com/example/tugas_minggu2/data/network/ApiConfig.kt)):** `https://jsonplaceholder.typicode.com`
+- **Format Respons:** `application/json`
+- **Endpoint yang Digunakan:**
+  - `GET /posts` — Mengambil daftar pengajuan peminjaman
+  - `GET /posts/{id}` — Mengambil detail satu peminjaman berdasarkan ID
+  - `POST /posts` — Mengirim pengajuan peminjaman baru
 
----
+### 2. DTO `@Serializable` dan Kelas API (`GET` & `POST`)
+- [`PeminjamanDto.kt`](./shared/src/commonMain/kotlin/com/example/tugas_minggu2/data/model/PeminjamanDto.kt) — `PeminjamanDto`, `PeminjamanBaruDto`, dan fungsi konversi `kePeminjaman()`.
+- [`Jaringan.kt`](./shared/src/commonMain/kotlin/com/example/tugas_minggu2/data/network/Jaringan.kt) — konfigurasi `HttpClient` (`ContentNegotiation` + `ignoreUnknownKeys = true`, `HttpTimeout` 10 detik, `expectSuccess = true`).
+- [`PeminjamanApi.kt`](./shared/src/commonMain/kotlin/com/example/tugas_minggu2/data/network/PeminjamanApi.kt) — fungsi `semua()`, `ambil(id)`, dan `kirim(baru)` menggunakan `ApiConfig.BASE_URL`.
+- Izin `android.permission.INTERNET` sudah ditambahkan di [`AndroidManifest.xml`](./androidApp/src/main/AndroidManifest.xml).
 
-### Tahap 1: Pilih Server & Mock API
-Data entitas utama (ruang kelas dan laboratorium) disiapkan menggunakan Mock API berbasis JSON.
+### 3. Implementasi `Sumber` dan ViewModel
+- [`Sumber.kt`](./shared/src/commonMain/kotlin/com/example/tugas_minggu2/data/Sumber.kt) — interface kontrak `Sumber<T>`.
+- [`SumberPeminjamanJaringan.kt`](./shared/src/commonMain/kotlin/com/example/tugas_minggu2/data/SumberPeminjamanJaringan.kt) — implementasi `Sumber<Peminjaman>` yang memanggil `PeminjamanApi`.
+- [`PesanError.kt`](./shared/src/commonMain/kotlin/com/example/tugas_minggu2/data/PesanError.kt) — menerjemahkan exception jaringan (`HttpRequestTimeoutException`, `ClientRequestException`, `ServerResponseException`, offline) ke pesan ramah pengguna.
+- [`DaftarPeminjamanViewModel.kt`](./shared/src/commonMain/kotlin/com/example/tugas_minggu2/ui/viewmodel/DaftarPeminjamanViewModel.kt) — mengelola `StateFlow<DaftarPeminjamanUiState>`, `muat()`, dan `kirimBaru()`.
 
-- **File Mock JSON**: `mock_ruangan.json`
-- **Konfigurasi Base URL**: `ApiConfig.kt` (`com.example.tugas_minggu2.data.network`)
-- **Format Respons**: `application/json`
-
-#### Spesifikasi Endpoint:
-- **Endpoint**: `GET /ruangan`
-- **Deskripsi**: Mengambil seluruh daftar ruang kelas dan laboratorium beserta kapasitas dan status ketersediaannya.
-- **Struktur Field Respons**:
-  - `id` (`String`): Identitas unik ruangan (contoh: `"R001"`)
-  - `nama_ruangan` (`String`): Nama ruang kelas atau laboratorium
-  - `tipe` (`String`): Kategori ruangan (`"Kelas"` atau `"Lab"`)
-  - `kapasitas` (`Int`): Daya tampung ruangan
-  - `status_ketersediaan` (`String`): Status pemakaian ruangan (`"Tersedia"` atau `"Dipakai"`)
-  - `url_gambar` (`String`): URL gambar ruangan
-
-#### Contoh Respons JSON:
-```json
-[
-  {
-    "id": "R001",
-    "nama_ruangan": "Ruang Kelas GK1-101",
-    "tipe": "Kelas",
-    "kapasitas": 40,
-    "status_ketersediaan": "Tersedia",
-    "url_gambar": ""
-  },
-  {
-    "id": "R002",
-    "nama_ruangan": "Laboratorium Komputer Dasar",
-    "tipe": "Lab",
-    "kapasitas": 35,
-    "status_ketersediaan": "Dipakai",
-    "url_gambar": ""
-  }
-]
-```
-
-Learn more about [Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-multiplatform-dev/get-started.html)…
+### 4. Tiga Keadaan Layar (`Memuat`, `Berhasil`, `Gagal`)
+Di [`PeminjamanListScreen.kt`](./shared/src/commonMain/kotlin/com/example/tugas_minggu2/ui/screen/PeminjamanListScreen.kt):
+- **`Memuat`**: menampilkan `CircularProgressIndicator`.
+- **`Berhasil`**: menampilkan daftar `PeminjamanItemCard` dari server + FAB `+` untuk `POST` peminjaman baru.
+- **`Gagal`**: menampilkan pesan error ramah pengguna dan tombol **`Coba lagi`** (`vm::muat`).
