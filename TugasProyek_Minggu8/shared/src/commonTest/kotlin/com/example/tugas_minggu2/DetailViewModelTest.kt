@@ -10,7 +10,7 @@ class DetailViewModelTest {
 
     @Test
     fun muatDetail_idPeminjamanValid_stateBerhasil() {
-        val viewModel = DetailViewModel()
+        val viewModel = DetailViewModel(FakeRepositoriPeminjaman())
         viewModel.muatDetail("P001")
         val state = viewModel.uiState.value
         assertTrue(state is DetailUiState.Berhasil)
@@ -19,7 +19,7 @@ class DetailViewModelTest {
 
     @Test
     fun muatDetail_idPeminjamanTidakValid_stateGagal() {
-        val viewModel = DetailViewModel()
+        val viewModel = DetailViewModel(FakeRepositoriPeminjaman())
         viewModel.muatDetail("INVALID_ID")
         val state = viewModel.uiState.value
         assertTrue(state is DetailUiState.Gagal)

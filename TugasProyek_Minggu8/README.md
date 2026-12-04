@@ -22,3 +22,12 @@
 
 ### 2. Izin Kamera Ditolak
 *(Tambahkan klip/tangkapan layar saat izin ditolak, tombol Buka Pengaturan tampil, dan pengajuan tetap bisa dikirim di sini)*
+
+---
+
+## Fitur Minggu Sebelumnya yang Dibawa
+
+- **Minggu 3-5:** filter + urutan, form `KolomTeks` + validasi, `NavHost` lima rute + tiga tab.
+- **Minggu 6:** data REST dengan tiga keadaan dan tombol **Coba lagi**.
+- **Minggu 7:** SQLDelight offline-first (`Peminjaman.sq`, `Draf.sq`, driver Android/iOS/desktop) dan draf form otomatis.
+- Form bukti kamera sekarang menyatu dengan form draf: nama foto ikut tercatat di catatan pengajuan, dan pengajuan tetap bisa dikirim tanpa foto.
