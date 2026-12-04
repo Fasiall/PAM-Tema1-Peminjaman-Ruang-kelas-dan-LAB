@@ -1,42 +1,46 @@
-This is a Kotlin Multiplatform project targeting Android, iOS.
+# Tugas Proyek Minggu 5 — Peminjaman Ruang Kelas dan LAB
 
-- [/iosApp](./iosApp/iosApp) contains an iOS application. Even if you’re sharing your UI with Compose Multiplatform,
-  you need this entry point for your iOS app. This is also where you should add SwiftUI code for your project.
+## Checkpoint Kelompok Minggu 5
 
-- [/shared](./shared/src) is for code that will be shared across your Compose Multiplatform applications.
-  It contains several subfolders:
-  - [commonMain](./shared/src/commonMain/kotlin) is for code that’s common for all targets.
-  - Other folders are for Kotlin code that will be compiled for only the platform indicated in the folder name.
-    For example, if you want to use Apple’s CoreCrypto for the iOS part of your Kotlin app,
-    the [iosMain](./shared/src/iosMain/kotlin) folder would be the right place for such calls.
-    Similarly, if you want to edit the Desktop (JVM) specific part, the [jvmMain](./shared/src/jvmMain/kotlin)
-    folder is the appropriate location.
-
-### Running the apps
-
-Use the run configurations provided by the run widget in your IDE's toolbar. You can also use these commands and options:
-
-- Android app: `./gradlew :androidApp:assembleDebug`
-- iOS app: open the [/iosApp](./iosApp) directory in Xcode and run it from there.
-
-### Running tests
-
-Use the run button in your IDE's editor gutter, or run tests using Gradle tasks:
-
-- Android tests: `./gradlew :shared:testAndroidHostTest`
-- iOS tests: `./gradlew :shared:iosSimulatorArm64Test`
+1. **`NavHost` dengan 5 Rute Bertipe (`@Serializable`)** — [`RutePeminjaman.kt`](./shared/src/commonMain/kotlin/com/example/tugas_minggu2/navigation/RutePeminjaman.kt):
+   - `RuteBeranda` (Daftar Peminjaman)
+   - `RuteDetail(val id: String)` (Detail Peminjaman membawa `idPeminjaman`)
+   - `RuteForm` (Form Pengajuan Peminjaman)
+   - `RuteRuangan` (Daftar Ruang Kelas & LAB)
+   - `RuteProfil` (Profil Peminjam)
+2. **Kartu di Daftar Membuka Detail lewat ViewModel** — Klik kartu di [`PeminjamanListScreen.kt`](./shared/src/commonMain/kotlin/com/example/tugas_minggu2/ui/screen/PeminjamanListScreen.kt) mengirim `idPeminjaman` ke `RuteDetail(id)`, lalu [`PeminjamanDetailScreen.kt`](./shared/src/commonMain/kotlin/com/example/tugas_minggu2/ui/screen/PeminjamanDetailScreen.kt) memuat datanya sendiri lewat `DetailViewModel` dari [`PeminjamanDataPenyimpanan.kt`](./shared/src/commonMain/kotlin/com/example/tugas_minggu2/data/PeminjamanDataPenyimpanan.kt).
+3. **Tiga Tab dengan `popUpTo`, `saveState`, dan `restoreState`** — [`TabNavigasi.kt`](./shared/src/commonMain/kotlin/com/example/tugas_minggu2/navigation/TabNavigasi.kt) (`Beranda`, `Ruangan`, `Profil`) dan `pindahTab()` di [`App.kt`](./shared/src/commonMain/kotlin/com/example/tugas_minggu2/App.kt).
+4. **Peta Navigasi & Tangkapan Layar Kelima Layar** — tercantum di bawah ini.
 
 ---
 
-## Modul 5: Navigasi Antar Layar
+## Peta Navigasi Aplikasi
 
-### Layar yang Dikerjakan:
+```mermaid
+flowchart TD
+    APP["App.kt (NavHost + NavigationBar)"]
 
-- **Layar Detail Peminjaman** (`PeminjamanDetailScreen.kt`):
-  - Mengambil data peminjaman berdasarkan ID melalui `DetailViewModel`.
-  - Menggunakan UI State (`DetailUiState`: `Memuat`, `Berhasil`, `Gagal`).
-  - Menampilkan informasi lengkap peminjaman (nama peminjam, NIM, tanggal, ruangan, kapasitas, tipe, fasilitas, status, dan catatan).
-  - Dilengkapi tombol kembali di `TopAppBar`.
-  - Menggunakan helper data source `PeminjamanDataPenyimpanan.kt`.
+    B["1. RuteBeranda<br/>PeminjamanListScreen"]
+    D["2. RuteDetail(id)<br/>PeminjamanDetailScreen + DetailViewModel"]
+    F["3. RuteForm<br/>FormPeminjamanScreen + FormPeminjamanViewModel"]
+    R["4. RuteRuangan<br/>RuanganScreen"]
+    P["5. RuteProfil<br/>ProfilScreen"]
 
-Learn more about [Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-multiplatform-dev/get-started.html)…
+    APP --> B
+    B -- "Klik Kartu (id)" --> D
+    D -- "popBackStack()" --> B
+
+    B -- "Klik FAB (+)" --> F
+    F -- "Simpan -> navigate(RuteDetail(idBaru))<br/>popUpTo(RuteBeranda)" --> D
+    F -- "Kembali -> popBackStack()" --> B
+
+    B <-->|"pindahTab (popUpTo, saveState, restoreState)"| R
+    R <-->|"pindahTab (popUpTo, saveState, restoreState)"| P
+    B <-->|"pindahTab (popUpTo, saveState, restoreState)"| P
+```
+
+---
+
+## Tangkapan Layar Kelima Layar
+
+*(Simpan tangkapan layar ke folder `image/` lalu sematkan untuk 5 layar: Beranda, Detail Peminjaman, Form Peminjaman, Ruangan, dan Profil)*
