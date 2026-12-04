@@ -12,6 +12,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -19,6 +23,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.tugas_minggu2.data.PeminjamanDataPenyimpanan
+import com.example.tugas_minggu2.ui.components.BarisFilterStatus
+import com.example.tugas_minggu2.ui.components.FilterStatus
+import com.example.tugas_minggu2.ui.components.saringDanUrutkan
 import com.example.tugas_minggu2.model.Peminjaman
 import com.example.tugas_minggu2.model.StatusPeminjaman
 
@@ -29,6 +36,10 @@ fun PeminjamanListScreen(
     onTambahClick: () -> Unit = {}
 ) {
     val daftarPeminjaman by PeminjamanDataPenyimpanan.daftar.collectAsState()
+    var filterAktif by rememberSaveable { mutableStateOf(FilterStatus.SEMUA) }
+    val daftarTampil = remember(daftarPeminjaman, filterAktif) {
+        daftarPeminjaman.saringDanUrutkan(filterAktif)
+    }
 
     Scaffold(
         topBar = {
@@ -49,18 +60,28 @@ fun PeminjamanListScreen(
             }
         }
     ) { innerPadding ->
-        LazyColumn(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            items(daftarPeminjaman, key = { it.idPeminjaman }) { peminjaman ->
-                PeminjamanItemCard(
-                    peminjaman = peminjaman,
-                    onClick = { onItemClick(peminjaman.idPeminjaman) }
-                )
+            BarisFilterStatus(
+                filterAktif = filterAktif,
+                onPilih = { filterAktif = it }
+            )
+
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                items(daftarTampil, key = { it.idPeminjaman }) { peminjaman ->
+                    PeminjamanItemCard(
+                        peminjaman = peminjaman,
+                        onClick = { onItemClick(peminjaman.idPeminjaman) }
+                    )
+                }
             }
         }
     }

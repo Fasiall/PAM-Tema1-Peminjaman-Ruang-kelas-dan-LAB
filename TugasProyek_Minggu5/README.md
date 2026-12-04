@@ -44,3 +44,10 @@ flowchart TD
 ## Tangkapan Layar Kelima Layar
 
 *(Simpan tangkapan layar ke folder `image/` lalu sematkan untuk 5 layar: Beranda, Detail Peminjaman, Form Peminjaman, Ruangan, dan Profil)*
+
+---
+
+## Fitur Minggu Sebelumnya yang Dibawa
+
+- **Minggu 3:** filter status dan urutan terbaru di atas pada layar Beranda ([`FilterStatus.kt`](./shared/src/commonMain/kotlin/com/example/tugas_minggu2/ui/components/FilterStatus.kt)).
+- **Minggu 4:** form dengan `KolomTeks`, `UiState` + `ViewModel`, simpan hanya bila valid (sudah ada di minggu ini).
