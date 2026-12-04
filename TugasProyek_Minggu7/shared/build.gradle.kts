@@ -19,6 +19,8 @@ kotlin {
             isStatic = true
         }
     }
+
+    jvm("desktop")
     
     android {
        namespace = "com.example.tugas_minggu2.shared"
@@ -62,6 +64,13 @@ kotlin {
             implementation(libs.ktor.client.core)
             implementation(libs.ktor.client.content.negotiation)
             implementation(libs.ktor.serialization.kotlinx.json)
+        }
+        val desktopMain by getting {
+            dependencies {
+                implementation(compose.desktop.currentOs)
+                implementation(libs.sqldelight.sqlite.driver)
+                implementation(libs.ktor.client.okhttp)
+            }
         }
         iosMain.dependencies {
             implementation(libs.sqldelight.native.driver)
