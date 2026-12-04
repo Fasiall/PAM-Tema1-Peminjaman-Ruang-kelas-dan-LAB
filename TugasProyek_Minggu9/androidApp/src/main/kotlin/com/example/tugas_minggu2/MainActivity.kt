@@ -13,7 +13,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         setContent {
-            App()
+            App(geminiApiKey = BuildConfig.GEMINI_API_KEY)
         }
     }
 }
