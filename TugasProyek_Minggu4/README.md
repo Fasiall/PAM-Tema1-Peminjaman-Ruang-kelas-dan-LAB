@@ -8,3 +8,9 @@
 
 ## Tangkapan Layar
 *(Tambahkan tangkapan layar aplikasi di folder `image/` lalu sematkan di sini)*
+
+---
+
+## Fitur Minggu Sebelumnya yang Dibawa
+
+- **Minggu 3:** filter status (Semua/Diajukan/Disetujui/Ditolak) dan urutan tanggal terbaru di atas pada layar daftar ([`FilterStatus.kt`](./shared/src/commonMain/kotlin/com/example/tugas_minggu2/ui/components/FilterStatus.kt)).
